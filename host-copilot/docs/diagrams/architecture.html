@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Host Copilot: technical architecture</title>
+<style>
+:root{--ink:#1d2433;--muted:#5b6577;--line:#d5dbe5;--bg:#f6f8fb;--paper:#fff;
+--data:#2f6db5;--data-bg:#eaf1fb;--model:#7a4fb0;--model-bg:#f2ecfa;--tool:#1f8a5b;--tool-bg:#e7f5ee;
+--agent:#c2621b;--agent-bg:#fcefe4;--ui:#b23a48;--ui-bg:#fbeaec;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font:15px/1.4 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink)}
+.page{width:1800px;padding:40px 48px 36px}
+h1{margin:0 0 4px;font-size:32px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 26px;font-size:16px}
+.flow{display:grid;grid-template-columns:1fr 34px 1fr 34px 1fr 34px 1fr 34px 1.05fr;align-items:stretch}
+.col{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 16px 14px;display:flex;flex-direction:column;gap:10px}
+.col h2{margin:0;font-size:13px;text-transform:uppercase;letter-spacing:.08em}
+.col .where{font:12px/1.3 ui-monospace,Menlo,Consolas,monospace;color:var(--muted);margin-top:-6px}
+.box{border-radius:8px;padding:9px 11px;border:1px solid}
+.box b{display:block;font-size:14px;margin-bottom:2px}
+.box span{font-size:12.5px;color:var(--muted);display:block}
+.box code{font:12px ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}
+.data h2{color:var(--data)} .data .box{background:var(--data-bg);border-color:#c8d9f2}
+.model h2{color:var(--model)} .model .box{background:var(--model-bg);border-color:#ddd0ef}
+.tool h2{color:var(--tool)} .tool .box{background:var(--tool-bg);border-color:#c6e6d6}
+.agent h2{color:var(--agent)} .agent .box{background:var(--agent-bg);border-color:#f1d3bb}
+.ui h2{color:var(--ui)} .ui .box{background:var(--ui-bg);border-color:#efc9cf}
+.arrow{display:flex;align-items:center;justify-content:center}
+.arrow svg{width:30px;height:30px}
+.branch{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 7px;border-radius:99px;background:#fff;border:1px solid var(--line);color:var(--muted);margin-top:4px}
+.bottom{display:grid;grid-template-columns:2.1fr 1.4fr 1.5fr;gap:18px;margin-top:22px}
+.band{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+.band h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.band ul{margin:0;padding-left:18px;font-size:13.5px} .band li{margin:3px 0}
+.rule{margin-top:20px;display:flex;gap:26px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.rule i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+.direct{margin-top:14px;background:#fff8e6;border:1px dashed #e3c46b;border-radius:10px;padding:10px 16px;font-size:13.5px}
+</style></head>
+<body><div class="page">
+<h1>Host Copilot: technical architecture</h1>
+<p class="sub">A chat assistant for Boston Airbnb hosts. Every number comes from the pricing model through tools; the language model only chooses tools and narrates.</p>
+
+<div class="flow">
+  <!-- 1 data and training -->
+  <div class="col data">
+    <h2>1 · Data and training</h2><div class="where">airbnb-pricing/ (offline)</div>
+    <div class="box"><b>Inside Airbnb, Boston</b><span>Detailed listings Jun + Sep 2026 (priced), quarterly snapshots, neighbourhood map</span></div>
+    <div class="box"><b>Pre-check and features</b><span><code>src/pricing_features.py</code>, <code>src/enriched_features.py</code>: cleaning rules, 141 features (size, amenities, location, reviews, time)</span></div>
+    <div class="box"><b>LightGBM price model</b><span>Log price, 7,039 listings, 1,272 hosts. 5-fold CV with hosts held out: average error $84.74 a night, R² 0.80</span></div>
+    <div class="box"><b>Effect analysis</b><span><code>analysis/change_effects.py</code>: lift of each amenity and lever per area, out-of-fold, checked across 5 models</span></div>
+  </div>
+  <div class="arrow"><svg viewBox="0 0 30 30"><path d="M4 15h20M17 8l7 7-7 7" fill="none" stroke="#8a94a6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+  <!-- 2 model layer -->
+  <div class="col model">
+    <h2>2 · Model layer</h2><div class="where">host-copilot/model/</div>
+    <div class="box"><b>Exported artifacts</b><span><code>final_lgbm.txt</code> (same predictions as the notebook), <code>meta.json</code> (90% range ×0.60–×1.73, error distribution), area effects, reference listings</span></div>
+    <div class="box"><b>Loader</b><span><code>loader.py</code>: host listing → raw Inside Airbnb row → the project's own pipeline → 141 features → price</span></div>
+    <div class="box"><b>Vocabulary</b><span><code>vocab.py</code>: 30 amenity groups + levers, synonyms, unsupported items with nearest suggestions</span></div>
+    <div class="box"><b>Area rule</b><span><code>effects.py</code>: a change counts only if it is substantial in the listing's area (≥3% and ≥$8, same direction in 5/5 models)</span></div>
+  </div>
+  <div class="arrow"><svg viewBox="0 0 30 30"><path d="M4 15h20M17 8l7 7-7 7" fill="none" stroke="#8a94a6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+  <!-- 3 tools -->
+  <div class="col tool">
+    <h2>3 · Tools</h2><div class="where">host-copilot/app/tools/</div>
+    <div class="box"><b>predict_price</b><span>Price with 90% range, gap to the host's price</span><span class="tag">price_card</span></div>
+    <div class="box"><b>what_if</b><span>Re-price amenity and lever changes; exact Shapley split</span><span class="tag">whatif_panel</span></div>
+    <div class="box"><b>goal_seek + feasibility</b><span>Cheapest bundles to a target; verdict from model chance and comparable listings</span><span class="tag">plan_cards</span></div>
+    <div class="box"><b>roi_rank</b><span>Cost, lift per night, payback months</span><span class="tag">roi_bubble</span></div>
+    <div class="box"><b>get_amenity_cost</b><span>Placeholder cost assumptions (<code>amenity_costs.csv</code>)</span><span class="tag">cost_card</span></div>
+  </div>
+  <div class="arrow"><svg viewBox="0 0 30 30"><path d="M4 15h20M17 8l7 7-7 7" fill="none" stroke="#8a94a6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+  <!-- 4 agent -->
+  <div class="col agent">
+    <h2>4 · Agent</h2><div class="where">host-copilot/app/agent.py</div>
+    <div class="branch">
+      <div class="box"><b>Claude mode</b><span>Anthropic SDK tool use, <code>claude-sonnet-5-5</code>, at most 5 tool calls per question, optional proxy (MIT Parley)</span></div>
+      <div class="box"><b>Offline mode</b><span><code>mock_llm.py</code>: intent scoring; unclear questions get "did you mean" options</span></div>
+    </div>
+    <div class="box"><b>Prompts</b><span><code>prompts.py</code>: fixed system rules + strict tool schemas; listing profile and goals sent each turn</span></div>
+    <div class="box"><b>Faithfulness check</b><span>Every dollar figure in a reply must appear in a tool output, otherwise it is flagged</span></div>
+    <div class="box"><b>Turn log</b><span><code>logs/turns.jsonl</code>: question, tool calls, arguments, outputs, reply</span></div>
+  </div>
+  <div class="arrow"><svg viewBox="0 0 30 30"><path d="M4 15h20M17 8l7 7-7 7" fill="none" stroke="#8a94a6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+  <!-- 5 ui -->
+  <div class="col ui">
+    <h2>5 · Streamlit app</h2><div class="where">host-copilot/app/frontend.py</div>
+    <div class="box"><b>Host pages</b><span>Sign in → Your listings (5 synthetic listings) → copilot for one listing</span></div>
+    <div class="box"><b>Chat + suggestions</b><span>Capability cards, next-step buttons, per-listing chats, restart / reset / back</span></div>
+    <div class="box"><b>Renderer</b><span><code>components/</code>: maps each tool's <i>component</i> to widgets and Plotly charts</span></div>
+    <div class="box"><b>Sidebar profile</b><span>Listing details and goals, prefilled from <code>host_portfolio.json</code></span></div>
+  </div>
+</div>
+
+<div class="direct">⚡ <b>Direct path:</b> capability cards, next-step buttons, sliders, chips and toggles call the tools directly (layer 5 → layer 3); only typed questions go through the agent.</div>
+
+<div class="bottom">
+  <div class="band"><h3>Contract between layers</h3>
+    <ul>
+      <li>Every tool returns <code>{"component": …, "data": …}</code>; the agent returns short narration + those blocks.</li>
+      <li>The listing always comes from the sidebar, never from the language model.</li>
+      <li>Prices are always shown with their 90% range; effects are associations, not guarantees.</li>
+    </ul></div>
+  <div class="band"><h3>Synthetic demo data</h3>
+    <ul>
+      <li><code>scripts/make_synthetic_listings.py</code>: 5 fake listings in the 90-column Inside Airbnb format.</li>
+      <li>Checked: same features through the project pipeline, no overlap with training data.</li>
+    </ul></div>
+  <div class="band"><h3>Quality and deployment</h3>
+    <ul>
+      <li>64 tests: notebook parity, tools, agent loop (fake client), UI flows, synthetic data.</li>
+      <li>Streamlit Community Cloud: <code>streamlit_app.py</code>, secrets in TOML, <code>packages.txt</code> (OpenMP).</li>
+    </ul></div>
+</div>
+
+<div class="rule">
+  <span><i style="background:var(--data)"></i>Offline training and analysis</span>
+  <span><i style="background:var(--model)"></i>Model layer</span>
+  <span><i style="background:var(--tool)"></i>Tools (all numbers)</span>
+  <span><i style="background:var(--agent)"></i>Agent (routing and narration)</span>
+  <span><i style="background:var(--ui)"></i>User interface</span>
+</div>
+</div></body></html>

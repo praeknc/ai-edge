@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Host Copilot: workflow and capabilities</title>
+<style>
+:root{--ink:#1d2433;--muted:#5b6577;--line:#d5dbe5;--bg:#f6f8fb;--paper:#fff;--accent:#2f6db5;--accent-bg:#eaf1fb;
+--warm:#c2621b;--warm-bg:#fcefe4;--green:#1f8a5b;--green-bg:#e7f5ee;--red:#b23a48;--red-bg:#fbeaec}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font:15px/1.4 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink)}
+.page{width:1800px;padding:40px 48px 36px}
+h1{margin:0 0 4px;font-size:32px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 24px;font-size:16px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 12px}
+section{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:18px}
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:0;align-items:stretch}
+.step{position:relative;padding:12px 26px 12px 14px;background:var(--accent-bg);border:1px solid #c8d9f2;border-radius:10px;margin-right:22px}
+.step:after{content:"";position:absolute;right:-17px;top:50%;width:12px;height:12px;border-top:2.5px solid #8a94a6;border-right:2.5px solid #8a94a6;transform:translateY(-50%) rotate(45deg)}
+.step:last-child{margin-right:0}.step:last-child:after{display:none}
+.step .n{font-weight:700;color:var(--accent);font-size:13px}
+.step b{display:block;font-size:15px;margin:2px 0 3px}
+.step span{font-size:12.5px;color:var(--muted)}
+.loop{margin-top:12px;display:flex;gap:12px;flex-wrap:wrap;font-size:13px}
+.pill{border:1px solid var(--line);border-radius:99px;padding:4px 12px;background:#fff}
+.pill b{color:var(--red)}
+.seq{display:grid;grid-template-columns:1.1fr 34px 1.3fr 34px 1.2fr 34px 1.2fr 34px 1.2fr;align-items:center}
+.node{border-radius:10px;padding:12px 14px;border:1px solid;height:100%}
+.node b{display:block;font-size:14.5px;margin-bottom:3px}
+.node span{display:block;font-size:12.5px;color:var(--muted)}
+.n-user{background:var(--red-bg);border-color:#efc9cf}
+.n-agent{background:var(--warm-bg);border-color:#f1d3bb}
+.n-tool{background:var(--green-bg);border-color:#c6e6d6}
+.n-out{background:var(--accent-bg);border-color:#c8d9f2}
+.arr{display:flex;justify-content:center}
+.arr svg{width:30px;height:30px}
+.shortcut{margin-top:12px;background:#fff8e6;border:1px dashed #e3c46b;border-radius:10px;padding:9px 14px;font-size:13.5px}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;background:#fafbfd}
+td:first-child{width:170px}
+td.cap b{display:block;font-size:15px}
+td.cap span{font-size:12px;color:var(--muted)}
+td i{color:var(--muted)}
+.ex{font-size:12.5px;background:#f4f6f9;border-radius:6px;padding:6px 8px;margin-top:4px;display:block}
+code{font:12px ui-monospace,Menlo,Consolas,monospace}
+.guard{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.g{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;background:#fff}
+.g b{display:block;font-size:13.5px;margin-bottom:2px}
+.verdicts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.v{font-size:11.5px;padding:2px 8px;border-radius:99px;border:1px solid var(--line)}
+</style></head>
+<body><div class="page">
+<h1>Host Copilot: workflow and capabilities</h1>
+<p class="sub">How a host uses the copilot, how each question is answered, and what it can do. Examples are real outputs for the synthetic "South End condo" listing.</p>
+
+<section>
+  <h2>Host journey</h2>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><b>Sign in</b><span>Demo host account (no password)</span></div>
+    <div class="step"><div class="n">2</div><b>Your listings</b><span>5 listings: listed price vs model estimate and its 90% range</span></div>
+    <div class="step"><div class="n">3</div><b>Open copilot</b><span>Sidebar prefilled with the listing's details and goals</span></div>
+    <div class="step"><div class="n">4</div><b>Ask or click</b><span>Capability cards, or a question in your own words</span></div>
+    <div class="step"><div class="n">5</div><b>Answer card</b><span>1–2 sentence reply + interactive card with ranges and evidence</span></div>
+    <div class="step"><div class="n">6</div><b>Explore</b><span>Next-step buttons, sliders, chips; edit details to test scenarios</span></div>
+  </div>
+  <div class="loop">
+    <span class="pill"><b>← My listings</b> switch listing; each keeps its own chat</span>
+    <span class="pill"><b>↻ Restart chat</b> fresh conversation for this listing</span>
+    <span class="pill"><b>⟲ Reset details</b> undo sidebar edits</span>
+    <span class="pill">Browser refresh returns to the open listing</span>
+  </div>
+</section>
+
+<section>
+  <h2>How a typed question is answered</h2>
+  <div class="seq">
+    <div class="node n-user"><b>Host asks</b><span>"Can I get $700 a night?"</span></div>
+    <div class="arr"><svg viewBox="0 0 30 30"><path d="M4 15h20M17 8l7 7-7 7" fill="none" stroke="#8a94a6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="node n-agent"><b>Agent picks tools</b><span>Claude (tool use, ≤5 calls, listing + goals as context) or offline intent scoring; unclear → "did you mean" options</span></div>
+    <div class="arr"><svg viewBox="0 0 30 30"><path d="M4 15h20M17 8l7 7-7 7" fill="none" stroke="#8a94a6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="node n-tool"><b>Tool runs the model</b><span><code>goal_seek</code> scores every bundle on this listing and judges the target from the data</span></div>
+    <div class="arr"><svg viewBox="0 0 30 30"><path d="M4 15h20M17 8l7 7-7 7" fill="none" stroke="#8a94a6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="node n-agent"><b>Reply is checked</b><span>Short narration; every dollar figure must appear in the tool output, else flagged</span></div>
+    <div class="arr"><svg viewBox="0 0 30 30"><path d="M4 15h20M17 8l7 7-7 7" fill="none" stroke="#8a94a6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="node n-out"><b>Card + next steps</b><span>"A stretch: about 1 in 5 similar listings charge $700 (14 of 68)…" + plan cards + 3 suggested next steps</span></div>
+  </div>
+  <div class="shortcut">⚡ Clicked cards, next-step buttons, sliders and chips skip the agent and call the tool directly, so they always work, even offline. Every turn is logged to <code>logs/turns.jsonl</code>.</div>
+</section>
+
+<section>
+  <h2>Capabilities</h2>
+  <table>
+    <tr><th>Capability</th><th>Ask like</th><th>What you get</th><th>How it is worked out</th><th>Example (South End condo)</th></tr>
+    <tr><td class="cap"><b>💲 Price check</b><span>predict_price · price_card</span></td>
+      <td>"What should I charge?"<br>"Is my price too low?"</td>
+      <td>Recommended price, 90% range, gap to your listed price, changes worth testing in your area</td>
+      <td>LightGBM on 141 features; range from the model's errors on hosts it never saw (×0.60 to ×1.73)</td>
+      <td><span class="ex">$538 a night (90% range $320–$932); you list at $320</span></td></tr>
+    <tr><td class="cap"><b>🎛️ Test changes</b><span>what_if · whatif_panel</span></td>
+      <td>"What if I add a dishwasher and a hot tub?"<br>"What if I set a 1-night minimum?"</td>
+      <td>New price and range, each change's share, upfront cost, payback; toggle chips and levers to re-price live</td>
+      <td>Every combination of the changes is priced; exact Shapley split; a change is listed only if substantial in your area</td>
+      <td><span class="ex">$538 → $554: dishwasher +$10; hot tub has no reliable effect here; $10,300 upfront</span></td></tr>
+    <tr><td class="cap"><b>🎯 Reach a target</b><span>goal_seek · plan_cards</span></td>
+      <td>"Can I make $700 a night?"<br>"How do I get to $600 with $2,000?"</td>
+      <td>Verdict in plain words, chance, comparable listings, up to 3 cheapest plans within budget</td>
+      <td>All bundles of addable changes scored by the model; verdict from the error spread + real comparable listings
+        <div class="verdicts"><span class="v">reachable</span><span class="v">possible</span><span class="v">a stretch</span><span class="v">unlikely</span><span class="v">very unlikely</span><span class="v">outside the data</span></div></td>
+      <td><span class="ex">$700: a stretch, 18.7% chance; 14 of 68 comparable listings charge it; best plan $549</span></td></tr>
+    <tr><td class="cap"><b>📈 Best upgrades</b><span>roi_rank · roi_bubble</span></td>
+      <td>"Which upgrades pay back fastest?"<br>"What should I improve?"</td>
+      <td>Changes ranked by payback: cost, lift per night, yearly gain, months to pay back (bubble chart)</td>
+      <td>Only changes a host can make that are substantial in the area; payback = cost ÷ (lift × booked nights per month)</td>
+      <td><span class="ex">Dishwasher: +$11 a night, about $1,300, pays back in 7.1 months</span></td></tr>
+    <tr><td class="cap"><b>🧾 Cost lookup</b><span>get_amenity_cost · cost_card</span></td>
+      <td>"How much is an EV charger?"</td>
+      <td>Assumed cost range and monthly running cost</td>
+      <td>Placeholder assumptions in <code>data/amenity_costs.csv</code>, clearly marked as not quotes</td>
+      <td><span class="ex">EV charger: $1,200–$2,500</span></td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Guardrails</h2>
+  <div class="guard">
+    <div class="g"><b>Numbers only from tools</b>The language model never invents a price, cost or payback; unverified figures are flagged.</div>
+    <div class="g"><b>Always a range</b>Every price is shown with its 90% range, never as a bare number.</div>
+    <div class="g"><b>Area rule</b>A change counts only if it moves prices ≥3% and ≥$8 in your area, in the same direction in all 5 models.</div>
+    <div class="g"><b>Honest limits</b>Associations, not guarantees; unsupported amenities get the nearest supported one; targets beyond the data say so.</div>
+    <div class="g"><b>Out of scope</b>No legal, tax, insurance or regulatory advice; licence results carry a note.</div>
+  </div>
+</section>
+</div></body></html>
