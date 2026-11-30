@@ -2,7 +2,34 @@
 import plotly.graph_objects as go
 import streamlit as st
 
-from app.components.common import listing_caption, usd
+from app.components.common import blocks, listing_caption, usd
+from app.tools import search_reviews
+
+TOPICS = {"Noise": "Was it noisy at night?", "Cleanliness": "Was the place clean?",
+          "Check-in": "How was check-in and access?", "Location & transit": "Is the location convenient, near the T?",
+          "Space & beds": "Was the space and the beds comfortable?", "Host": "How responsive was the host?",
+          "Parking": "Was parking easy?"}
+
+
+def rerun(bid, query):
+    """Search again inside this card (direct tool call, no language model)."""
+    b = blocks()[bid]
+    query = (query or "").strip()
+    if not query:
+        return
+    args = {**b["args"], "query": query}
+    b.update(search_reviews(**args), args=args)
+
+
+def on_topic(bid):
+    topic = st.session_state.get(f"{bid}-topic")
+    if topic:
+        st.session_state[f"{bid}-q"] = TOPICS[topic]
+        rerun(bid, TOPICS[topic])
+
+
+def on_search(bid):
+    rerun(bid, st.session_state.get(f"{bid}-q"))
 
 
 def aspect_figure(d):
@@ -25,6 +52,15 @@ def render(bid, block):
     sc = d["scope"]
     with st.container(border=True):
         listing_caption(d)
+        if f"{bid}-q" not in st.session_state:
+            st.session_state[f"{bid}-q"] = d["query"]
+        st.pills("Quick topics", list(TOPICS), key=f"{bid}-topic", on_change=on_topic, args=(bid,))
+        c_q, c_b = st.columns([5, 1], vertical_alignment="bottom")
+        c_q.text_input("Ask the reviews", key=f"{bid}-q", on_change=on_search, args=(bid,),
+                       placeholder="e.g. Do guests mention street noise or parking?")
+        c_b.button("Search", key=f"{bid}-go", on_click=on_search, args=(bid,), width="stretch")
+        d = blocks()[bid]["data"]
+        sc = d["scope"]
         st.markdown(f"**Searched:** {sc['n_reviews']:,} recent reviews of {sc['n_listings']} {sc['description']} "
                     f"(median price {usd(sc['median_price'])})  \n**Question:** {d['query']}")
         c1, c2 = st.columns(2)

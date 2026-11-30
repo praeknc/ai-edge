@@ -111,6 +111,19 @@ class HostFlow(unittest.TestCase):
         self.assertTrue(any("Dorchester room" in t.value for t in at.title))
 
 
+class ReviewCard(unittest.TestCase):
+    def test_search_box_and_topics_rerun_without_chat(self):
+        at = start(2)                                                                # Dorchester room
+        next(b for b in at.button if b.label == "What do guests say nearby?").click().run()
+        self.assertFalse(at.exception)
+        n = len(at.chat_message)
+        next(t for t in at.text_input if str(t.key).endswith("-q")).set_value("Was parking easy?").run()
+        self.assertTrue(any("Was parking easy?" in m.value for m in at.markdown))
+        next(p for p in at.button_group if str(p.key).endswith("-topic")).set_value("Noise").run()
+        self.assertTrue(any("Was it noisy at night?" in m.value for m in at.markdown))
+        self.assertEqual(len(at.chat_message), n)                                     # direct tool calls
+
+
 class Flow(unittest.TestCase):
     """Capability cards, next-step buttons, clarification and new conversations."""
 
