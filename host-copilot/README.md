@@ -40,6 +40,19 @@ Inside Airbnb detailed files) and `data/host_portfolio.json` (what the app loads
 own pipeline reads each CSV row into exactly the features the app builds, and that no id, host or location
 coincides with a training listing (`tests/test_synthetic.py` repeats these checks).
 
+## Comparable listings and review search (RAG)
+
+- **Compare listings** (`find_comps`): the 5 most similar training listings (same season, room type and stay market;
+  nearest by location, bedrooms, guests and baths), their listed prices, amenity differences, and a waterfall from
+  their average estimate to yours, built from TreeSHAP differences grouped into feature families.
+- **What guests say** (`search_reviews`): retrieval over guest reviews. `scripts/build_review_index.py` cleans the 5
+  most recent reviews of each training listing (no reviewer names or ids), embeds them with `BAAI/bge-small-en-v1.5`
+  (fastembed, ONNX) and saves `data/reviews/` (15,108 reviews, int8 embeddings, about 5 MB, committed). At run time
+  the question is embedded with the same model and FAISS searches only the reviews of comparable listings in the
+  area; the card shows the top snippets and praise / complaint shares for higher- vs lower-priced comparables.
+  The query model (about 70 MB) is downloaded on first use; behind a proxy set `HF_HUB_DISABLE_XET=1`.
+  Rebuilding the index needs the raw reviews (`airbnb-pricing/scripts/download_data.py`) and takes about an hour on 4 CPUs.
+
 ## Settings and secrets
 
 Settings come from environment variables or from Streamlit secrets (copied into the environment at start-up):

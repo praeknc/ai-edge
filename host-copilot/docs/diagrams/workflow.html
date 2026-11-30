@@ -114,6 +114,16 @@ code{font:12px ui-monospace,Menlo,Consolas,monospace}
       <td>Assumed cost range and monthly running cost</td>
       <td>Placeholder assumptions in <code>data/amenity_costs.csv</code>, clearly marked as not quotes</td>
       <td><span class="ex">EV charger: $1,200–$2,500</span></td></tr>
+    <tr><td class="cap"><b>🏘️ Compare listings</b><span>find_comps · comps_waterfall</span></td>
+      <td>"How do I compare with similar listings?"</td>
+      <td>The 5 most similar real listings with their prices, amenity differences, and a waterfall of the price gap</td>
+      <td>Nearest neighbours (same season, room type and stay market); TreeSHAP differences grouped into feature families</td>
+      <td><span class="ex">Comparables listed at a median of $561; from their $438 average estimate to your $538</span></td></tr>
+    <tr><td class="cap"><b>🗣️ What guests say</b><span>search_reviews · review_gap</span></td>
+      <td>"What do guests complain about near me?"</td>
+      <td>Most relevant reviews of comparable listings, top praises and complaints, higher- vs lower-priced listings</td>
+      <td>RAG: question embedded with bge-small, FAISS search over 15,108 reviews restricted to the area</td>
+      <td><span class="ex">Praise: location, host communication, cleanliness; complaints: broken things, small spaces</span></td></tr>
   </table>
 </section>
 

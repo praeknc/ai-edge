@@ -45,6 +45,7 @@ h1{margin:0 0 4px;font-size:32px;letter-spacing:-.01em}
     <div class="box"><b>Inside Airbnb, Boston</b><span>Detailed listings Jun + Sep 2026 (priced), quarterly snapshots, neighbourhood map</span></div>
     <div class="box"><b>Pre-check and features</b><span><code>src/pricing_features.py</code>, <code>src/enriched_features.py</code>: cleaning rules, 141 features (size, amenities, location, reviews, time)</span></div>
     <div class="box"><b>LightGBM price model</b><span>Log price, 7,039 listings, 1,272 hosts. 5-fold CV with hosts held out: average error $84.74 a night, R² 0.80</span></div>
+    <div class="box"><b>Review index</b><span><code>scripts/build_review_index.py</code>: 15,108 cleaned reviews embedded with bge-small-en-v1.5</span></div>
     <div class="box"><b>Effect analysis</b><span><code>analysis/change_effects.py</code>: lift of each amenity and lever per area, out-of-fold, checked across 5 models</span></div>
   </div>
   <div class="arrow"><svg viewBox="0 0 30 30"><path d="M4 15h20M17 8l7 7-7 7" fill="none" stroke="#8a94a6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
@@ -67,6 +68,8 @@ h1{margin:0 0 4px;font-size:32px;letter-spacing:-.01em}
     <div class="box"><b>goal_seek + feasibility</b><span>Cheapest bundles to a target; verdict from model chance and comparable listings</span><span class="tag">plan_cards</span></div>
     <div class="box"><b>roi_rank</b><span>Cost, lift per night, payback months</span><span class="tag">roi_bubble</span></div>
     <div class="box"><b>get_amenity_cost</b><span>Placeholder cost assumptions (<code>amenity_costs.csv</code>)</span><span class="tag">cost_card</span></div>
+    <div class="box"><b>find_comps</b><span>Nearest real listings + SHAP waterfall of the price gap</span><span class="tag">comps_waterfall</span></div>
+    <div class="box"><b>search_reviews (RAG)</b><span>bge-small embeddings + FAISS over reviews of comparable listings</span><span class="tag">review_gap</span></div>
   </div>
   <div class="arrow"><svg viewBox="0 0 30 30"><path d="M4 15h20M17 8l7 7-7 7" fill="none" stroke="#8a94a6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 
@@ -74,7 +77,7 @@ h1{margin:0 0 4px;font-size:32px;letter-spacing:-.01em}
   <div class="col agent">
     <h2>4 · Agent</h2><div class="where">host-copilot/app/agent.py</div>
     <div class="branch">
-      <div class="box"><b>Claude mode</b><span>Anthropic SDK tool use, <code>claude-sonnet-5-5</code>, at most 5 tool calls per question, optional proxy (MIT Parley)</span></div>
+      <div class="box"><b>Claude mode</b><span>Anthropic SDK tool use over 7 tools, <code>claude-sonnet-5-5</code>, at most 5 tool calls per question, optional proxy (MIT Parley)</span></div>
       <div class="box"><b>Offline mode</b><span><code>mock_llm.py</code>: intent scoring; unclear questions get "did you mean" options</span></div>
     </div>
     <div class="box"><b>Prompts</b><span><code>prompts.py</code>: fixed system rules + strict tool schemas; listing profile and goals sent each turn</span></div>
@@ -109,7 +112,7 @@ h1{margin:0 0 4px;font-size:32px;letter-spacing:-.01em}
     </ul></div>
   <div class="band"><h3>Quality and deployment</h3>
     <ul>
-      <li>64 tests: notebook parity, tools, agent loop (fake client), UI flows, synthetic data.</li>
+      <li>70 tests: notebook parity, tools, comparables, review retrieval, agent loop (fake client), UI flows, synthetic data.</li>
       <li>Streamlit Community Cloud: <code>streamlit_app.py</code>, secrets in TOML, <code>packages.txt</code> (OpenMP).</li>
     </ul></div>
 </div>

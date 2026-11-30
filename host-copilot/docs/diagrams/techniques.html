@@ -35,7 +35,7 @@ code{font:11.8px ui-monospace,Menlo,Consolas,monospace}
 .box{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
 .box h3{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 .box p{margin:4px 0;font-size:13.6px}
-.box.plan{background:var(--plan-bg);border:1.5px dashed #e3c46b}
+
 .cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
 .cmp div{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12.8px;background:#fafbfd}
 .cmp b{display:block;font-size:13px;margin-bottom:2px}
@@ -43,7 +43,7 @@ code{font:11.8px ui-monospace,Menlo,Consolas,monospace}
 </style></head>
 <body><div class="page">
 <h1>Host Copilot: AI and ML techniques</h1>
-<p class="sub">Which techniques the project uses, where, and whether they are live in the app, used to build the model, tried in research only, or planned.</p>
+<p class="sub">Which techniques the project uses, where, and whether they are live in the app, used to build the model, or tried in research only.</p>
 
 <div class="strip">
   <div class="s"><b>Host question</b><span>typed, or a clicked card / button</span></div>
@@ -58,11 +58,12 @@ code{font:11.8px ui-monospace,Menlo,Consolas,monospace}
 <div class="grid">
   <div class="lane l-llm">
     <h2>LLM layer</h2><div class="why">Language understanding and narration, never the numbers</div>
-    <div class="t"><b>Tool use / function calling <span class="badge b-live">live</span></b><span>Claude (<code>claude-sonnet-5-5</code>) chooses among 5 tools; agent loop with at most 5 tool calls per question</span></div>
+    <div class="t"><b>Tool use / function calling <span class="badge b-live">live</span></b><span>Claude (<code>claude-sonnet-5-5</code>) chooses among 7 tools; agent loop with at most 5 tool calls per question</span></div>
     <div class="t"><b>Strict JSON tool schemas <span class="badge b-live">live</span></b><span>Typed arguments; the listing itself is never taken from the LLM</span></div>
     <div class="t"><b>System prompt + per-turn context <span class="badge b-live">live</span></b><span>Fixed rules (ranges, no invented numbers, no legal advice); listing profile and goals sent each turn as a system message</span></div>
     <div class="t"><b>Tool-grounded generation + faithfulness check <span class="badge b-live">live</span></b><span>Every dollar figure in a reply must match a tool output, otherwise it is flagged</span></div>
     <div class="t"><b>Generative UI <span class="badge b-live">live</span></b><span>Each tool result names a UI component; the app renders cards and Plotly charts</span></div>
+    <div class="t"><b>Retrieval-augmented generation (RAG) <span class="badge b-live">live</span></b><span>Review search: question embedded, FAISS retrieves reviews of comparable listings, the LLM summarises only those snippets</span></div>
     <div class="t"><b>Rule-based intent classifier <span class="badge b-live">live</span></b><span>Offline fallback: keyword scoring per intent; unclear questions get "did you mean" options</span></div>
   </div>
 
@@ -74,6 +75,8 @@ code{font:11.8px ui-monospace,Menlo,Consolas,monospace}
     <div class="t"><b>Shapley attribution <span class="badge b-live">live</span></b><span>Exact Shapley values over the requested changes (all 2<sup>k</sup> combinations); TreeSHAP available from LightGBM</span></div>
     <div class="t"><b>Heterogeneous effects with stability checks <span class="badge b-live">live</span></b><span>Effect of each change per area, out-of-fold, same direction in 5/5 models, ≥3% and ≥$8</span></div>
     <div class="t"><b>Constrained combinatorial search <span class="badge b-live">live</span></b><span>Goal seek: every bundle of up to 10 candidates (≤1,024) scored, filtered by budget</span></div>
+    <div class="t"><b>Nearest-neighbour comparables + SHAP waterfall <span class="badge b-live">live</span></b><span>5 most similar real listings; the price gap split into feature families with TreeSHAP</span></div>
+    <div class="t"><b>Text embeddings + vector search <span class="badge b-live">live</span></b><span><code>bge-small-en-v1.5</code> on 15,108 recent reviews (int8), FAISS inner-product index restricted to the area</span></div>
     <div class="t"><b>Exceedance probability + comparable cohort <span class="badge b-live">live</span></b><span>Target verdict: chance from the error distribution and counts of similar real listings</span></div>
   </div>
 
@@ -100,21 +103,20 @@ code{font:11.8px ui-monospace,Menlo,Consolas,monospace}
 <div class="rag">
   <div class="box">
     <h3>Is Host Copilot RAG?</h3>
-    <p><b>No.</b> It uses <b>tool-augmented generation</b> (agentic tool use), a different way of grounding an LLM.</p>
+    <p><b>Partly.</b> Numbers come from <b>tool use</b>; guest-review answers come from <b>RAG</b>.</p>
     <div class="cmp">
-      <div><b>RAG</b>Retrieves text passages from a document index (embeddings + vector search) and puts them in the prompt; the LLM writes the answer from them.</div>
-      <div><b>Tool use (this app)</b>The LLM calls functions that compute the answer with the ML model; it may only repeat numbers the tools returned.</div>
+      <div><b>Tool use (prices, plans, payback)</b>The LLM calls functions that compute the answer with the ML model; it may only repeat numbers the tools returned.</div>
+      <div><b>RAG (what guests say)</b>Reviews of comparable listings are retrieved by embedding similarity and the LLM summarises only those snippets.</div>
     </div>
   </div>
   <div class="box">
-    <h3>Why tools instead of RAG here</h3>
-    <p>Prices, ranges, payback and plans are <b>calculations</b> on the host's listing, not facts stored in documents.</p>
-    <p>Tools give exact, reproducible numbers that can be tested (64 tests) and checked in every reply.</p>
+    <h3>Why both</h3>
+    <p>Prices, ranges and plans are <b>calculations</b> on the host's listing: tools give exact, testable numbers.</p>
+    <p>Guest experience lives in <b>text</b>: retrieval finds the relevant reviews and shows them as evidence.</p>
   </div>
-  <div class="box plan">
-    <h3>RAG: planned <span class="badge b-plan">planned</span></h3>
-    <p><b>Review search</b> (step 6, not built yet): guest reviews embedded with <code>bge-small-en-v1.5</code>, stored in a <b>FAISS</b> vector index, top matches retrieved for a host's question and summarised into praises and complaints.</p>
-    <p>This is where retrieval fits: answers come from text, not calculations.</p>
+  <div class="box">
+    <h3>RAG pipeline <span class="badge b-live">live</span></h3>
+    <p>15,108 recent reviews (5 per listing, no reviewer names) → <code>bge-small-en-v1.5</code> embeddings (int8) → <b>FAISS</b> index → search limited to comparable listings in the area → top 6 snippets + praise / complaint shares for higher- vs lower-priced listings.</p>
   </div>
 </div>
 
@@ -122,6 +124,6 @@ code{font:11.8px ui-monospace,Menlo,Consolas,monospace}
   <span><span class="badge b-live">live</span> runs in the app</span>
   <span><span class="badge b-build">built</span> used to build or validate the model</span>
   <span><span class="badge b-res">research</span> tried, not deployed</span>
-  <span><span class="badge b-plan">planned</span> not built yet</span>
+  
 </div>
 </div></body></html>
