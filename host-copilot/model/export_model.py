@@ -12,7 +12,8 @@ Outputs (model/artifacts/):
   supply.csv.gz       listing coordinates per quarter (for the "listings within 300 m / 1 km" features)
   segments.csv        typical values per neighbourhood x room type, used to fill fields a host leaves blank
   hood_centers.csv    median coordinates of each neighbourhood
-  reference.csv.gz    the 7,039 training listings (key fields, amenity flags, price), used later for comparables
+  reference.csv.gz    the 7,039 training listings (key fields, amenity flags, price), used for comparables
+  reference_features.npz  their 141 feature values, in the same order
 
 Run:  python model/export_model.py      (about 2 minutes on 4 CPUs)
 """
@@ -149,6 +150,8 @@ def main():
     segment_defaults(A, X).to_csv(ART / "segments.csv")
     A.groupby("neighbourhood")[["latitude", "longitude"]].median().to_csv(ART / "hood_centers.csv")
     reference_table(A, X, y).to_csv(ART / "reference.csv.gz", index=False)
+    # feature rows of the training listings (same order as reference.csv.gz), for comparables and their SHAP values
+    np.savez_compressed(ART / "reference_features.npz", X=X.to_numpy(dtype=np.float32))
     print("wrote", sorted(p.name for p in ART.iterdir()))
 
 

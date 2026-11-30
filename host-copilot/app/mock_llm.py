@@ -69,6 +69,12 @@ INTENT_WORDS = {
                   (r"\bwant\b|make|earn|charge", 1)],
     "roi_rank": [(r"\broi\b|pay ?back|best value|fastest|which (upgrade|amenit|change)|what should i (add|change|do|improve)", 3),
                  (r"upgrade|invest|improve|increase|boost|raise|worth (it|investing)|best", 1)],
+    "find_comps": [(r"similar listings|comparable|\bcomps?\b|competitor|compare|other listings|listings like mine|nearby listings|"
+                    r"neighbo(u)?rs charge|why is (my|the) (price|estimate)", 3),
+                   (r"\bsimilar\b|nearby|around me|next to me", 1)],
+    "search_reviews": [(r"review|guests? (say|like|love|hate|complain|mention|think|want|value)|complain|praise|feedback|"
+                        r"what do guests", 3),
+                       (r"\bguests?\b|clean|noise|noisy|quiet|experience", 1)],
     "get_amenity_cost": [(r"how much (does|do|would|is|are) (a|an|the)? ?\w+( \w+)? cost|\bcost of\b|price of|"
                           r"how much (is|are|for) (a|an|the)? ?\w+", 3),
                          (r"\bcost\b|\bcosts\b|expensive|cheap", 1)],
@@ -122,6 +128,10 @@ def route(question, goals):
     if not (clear_winner or only_match):
         return "clarify", [t for t in ranked if sc[t] > 0][:3] or ranked[:3]
 
+    if best == "find_comps":
+        return best, {}
+    if best == "search_reviews":
+        return best, {"query": q}
     if best == "get_amenity_cost":
         return best, {"name": amen[0][1]}
     if best == "goal_seek":
@@ -199,6 +209,20 @@ def narrate(tool, result):
             return f"No change you can make has a reliable price effect in {d['listing']['neighbourhood']}."
         i = d["items"][0]
         return f"Fastest payback here: {i['label']}, about +{usd(i['lift_per_night'])} a night for about {usd(i['cost'])}."
+    if tool == "find_comps":
+        steps = d["waterfall"]["steps"]
+        top = max(steps, key=lambda s: abs(s["usd"])) if steps else None
+        s = (f"The {d['k']} most similar listings are listed at a median of {usd(d['comps_median_price'])}; yours is "
+             f"estimated at {usd(d['you']['price'])} (90% range {_range(d['you'])}).")
+        if top:
+            s += f" The biggest difference is {top['family'].lower()} ({'+' if top['usd'] >= 0 else '-'}{usd(abs(top['usd']))})."
+        return s
+    if tool == "search_reviews":
+        sc = d["scope"]
+        s = (f"In {sc['n_reviews']:,} recent reviews of {sc['description']}, guests most often praise "
+             f"{' and '.join(p.lower() for p in d['praises'][:2])}; the most common complaint is "
+             f"{d['complaints'][0].lower()}.")
+        return s + " The most relevant reviews are below; they are from similar listings, not yours."
     if tool == "get_amenity_cost":
         if not d["found"]:
             return f"I have no cost assumption for {d['name']}."

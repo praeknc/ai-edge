@@ -16,11 +16,11 @@ from pathlib import Path
 
 from app import mock_llm, prompts, suggestions
 from app.faithfulness import unverified_figures
-from app.tools import get_amenity_cost, goal_seek, predict_price, roi_rank, what_if
+from app.tools import find_comps, get_amenity_cost, goal_seek, predict_price, roi_rank, search_reviews, what_if
 
 TOOLS = {"predict_price": predict_price, "what_if": what_if, "goal_seek": goal_seek, "roi_rank": roi_rank,
-         "get_amenity_cost": get_amenity_cost}
-NEEDS_LISTING = {"predict_price", "what_if", "goal_seek", "roi_rank"}
+         "get_amenity_cost": get_amenity_cost, "find_comps": find_comps, "search_reviews": search_reviews}
+NEEDS_LISTING = {"predict_price", "what_if", "goal_seek", "roi_rank", "find_comps", "search_reviews"}
 USES_NIGHTS = {"what_if", "goal_seek", "roi_rank"}
 MAX_TOOL_CALLS = 5
 MAX_REQUESTS = MAX_TOOL_CALLS + 2         # one request per tool round, plus the final answer, plus one spare

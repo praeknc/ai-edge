@@ -30,6 +30,8 @@ unlikely, or outside what the data can estimate). Lead with that verdict in plai
 it gives (how many similar listings charge the target, the gap and how much of it the plan closes).
 - Do not give legal, tax, insurance or regulatory advice (for example whether a listing may register or which \
 rules apply); say it is outside what you can help with. You can still show what the model estimates.
+- search_reviews returns real guest reviews of comparable listings nearby (not of the host's listing). Summarise \
+only what those snippets and aspect shares say, say they are from similar listings, and do not invent quotes.
 - For questions unrelated to pricing this listing, say briefly what you can help with."""
 
 
@@ -102,6 +104,32 @@ TOOLS = [
         "input_schema": {
             "type": "object",
             "properties": {"budget": {"type": "number", "description": "Optional upfront budget in dollars."}},
+            "additionalProperties": False,
+        },
+        "strict": True,
+    },
+    {
+        "name": "find_comps",
+        "description": "The most similar real listings (same season, room type and stay market; nearest by location "
+                       "and size) with their listed prices and model estimates, amenity differences, and a waterfall "
+                       "explaining the gap between their average estimate and the host's estimate by feature family.",
+        "input_schema": {
+            "type": "object",
+            "properties": {"k": {"type": "integer", "description": "Number of comparables, 3-10 (default 5)."}},
+            "additionalProperties": False,
+        },
+        "strict": True,
+    },
+    {
+        "name": "search_reviews",
+        "description": "Search recent guest reviews of comparable listings in the host's area (retrieval over review "
+                       "embeddings). Returns the most relevant review snippets and what guests praise and complain "
+                       "about, for higher- vs lower-priced comparables. Use for questions about guest experience, "
+                       "complaints, what guests value, cleanliness, noise, location, etc.",
+        "input_schema": {
+            "type": "object",
+            "properties": {"query": {"type": "string", "description": "What to look for in the reviews."}},
+            "required": ["query"],
             "additionalProperties": False,
         },
         "strict": True,

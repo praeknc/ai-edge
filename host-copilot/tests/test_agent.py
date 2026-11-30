@@ -144,14 +144,20 @@ class MockRouting(unittest.TestCase):
         out = agent.respond("what can i ask", SAMPLE, GOALS)
         self.assertEqual(out["blocks"], [])
         self.assertEqual(out["unverified"], [])
-        self.assertEqual(len(out["suggestions"]), 5)
+        from app.suggestions import CAPABILITIES
+        self.assertEqual(len(out["suggestions"]), len(CAPABILITIES))
 
     def test_every_capability_action_runs(self):
         from app.suggestions import capability_actions, follow_ups
+        index_built = (ROOT / "data" / "reviews" / "embeddings.npz").exists()
         for act in capability_actions(GOALS):
+            if act["tool"] == "search_reviews" and not index_built:
+                continue                                  # needs scripts/build_review_index.py
             out = agent.run_action(act, SAMPLE, GOALS)
             self.assertNotEqual(out["blocks"][0]["component"], "error", act["label"])
             for nxt in follow_ups(out["blocks"][0], GOALS):
+                if nxt["tool"] == "search_reviews" and not index_built:
+                    continue
                 self.assertNotEqual(agent.run_action(nxt, SAMPLE, GOALS)["blocks"][0]["component"], "error", nxt["label"])
 
 

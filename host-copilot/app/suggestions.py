@@ -13,7 +13,10 @@ CAPABILITIES = [
     ("Reach a target", "Is your target price realistic, and which changes get closest within your budget?", "🎯"),
     ("Best upgrades", "Changes that pay back fastest in your area, with cost and payback months.", "📈"),
     ("Cost lookup", "Assumed cost of an amenity (placeholder figures).", "🧾"),
+    ("Compare listings", "The most similar real listings, their prices, and why your estimate differs.", "🏘️"),
+    ("What guests say", "Search reviews of similar listings nearby: what guests praise and complain about.", "🗣️"),
 ]
+REVIEW_QUERY = "What do guests like and dislike about their stay?"
 
 
 def action(label, tool, args=None):
@@ -33,6 +36,8 @@ def capability_actions(goals):
         action(f"Can I reach ${target:,}?", "goal_seek", {"target_price": target, "budget": goals.get("budget", 2000)}),
         action("Which upgrades pay back fastest?", "roi_rank", {"budget": goals.get("budget")}),
         action("What does a hot tub cost?", "get_amenity_cost", {"name": "hot tub"}),
+        action("Compare me with similar listings", "find_comps"),
+        action("What do guests say nearby?", "search_reviews", {"query": REVIEW_QUERY}),
     ]
 
 
@@ -54,10 +59,12 @@ def follow_ups(block, goals):
     """Up to 3 next steps that make sense after this answer."""
     c, d = block["component"], block["data"]
     roi = action("Which upgrades pay back fastest?", "roi_rank", {"budget": goals.get("budget")})
+    comps = action("Compare me with similar listings", "find_comps")
+    guests = action("What do guests say nearby?", "search_reviews", {"query": REVIEW_QUERY})
     out = []
     if c == "price_card":
         out += [_try_change(o["key"]) for o in d.get("area_opportunities", [])[:1]]
-        out += [_goal(goals, d["price"]), roi]
+        out += [comps, _goal(goals, d["price"]), roi]
     elif c == "whatif_panel":
         for u in d.get("unsupported", [])[:1]:
             out += [_try_change(s["key"]) for s in u["suggestions"][:1]]
@@ -72,6 +79,14 @@ def follow_ups(block, goals):
     elif c == "roi_bubble":
         out += [_try_change(i["key"]) for i in d["items"][:1]]
         out += [_goal(goals, d["base"]["price"]), action("What should I charge?", "predict_price")]
+    elif c == "comps_waterfall":
+        missing = [k for k in vocab.AMENITIES if vocab.label(k) in d.get("they_have", []) and vocab.kind(k) != "building"]
+        out += [_try_change(missing[0])] if missing else []
+        out += [guests, _goal(goals, d["you"]["price"])]
+    elif c == "review_gap":
+        complaint = d["complaints"][0].lower() if d.get("complaints") else "noise"
+        out += [action(f"What do guests say about {complaint}?", "search_reviews", {"query": f"complaints about {complaint}"}),
+                comps, roi]
     elif c == "cost_card":
         if d.get("found") and d.get("model_key"):
             out.append(_try_change(d["model_key"]))

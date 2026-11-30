@@ -125,9 +125,9 @@ class Flow(unittest.TestCase):
         at = self.click(at, "What should I charge?")
         self.assertIn("90% range", at.chat_message[-1].markdown[0].value)
         labels = [b.label for b in at.button]
-        self.assertIn("Which upgrades pay back fastest?", labels)        # a next step under the answer
-        at = self.click(at, "Which upgrades pay back fastest?")
-        self.assertIn("payback", at.chat_message[-1].markdown[0].value.lower())
+        self.assertIn("Compare me with similar listings", labels)        # a next step under the answer
+        at = self.click(at, "Compare me with similar listings")
+        self.assertIn("most similar listings", at.chat_message[-1].markdown[0].value)
 
     def test_unclear_question_gets_options(self):
         at = ask(start(), "tell me about boston")

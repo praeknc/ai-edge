@@ -235,16 +235,16 @@ def capability_box(listing, goals):
     st.markdown("#### What I can do")
     st.caption("Click a card to run it on the listing in the sidebar, or type a question below.")
     acts = capability_actions(goals)
-    rows = [st.columns(3), st.columns(3)]
+    rows = [st.columns(4), st.columns(4)]
     cells = [c for row in rows for c in row]
     for cell, (title, desc, icon), act in zip(cells, CAPABILITIES, acts):
-        with cell.container(border=True, height=190):
+        with cell.container(border=True, height=210):
             st.markdown(f"<div class='cap-title'>{icon} {title}</div>", unsafe_allow_html=True)
             st.caption(desc)
             if st.button(act["label"], key=f"cap-{title}", width="stretch"):
                 run(act, listing, goals)
                 st.rerun()
-    with cells[5].container(border=True, height=190):
+    with cells[len(CAPABILITIES)].container(border=True, height=210):
         st.markdown("<div class='cap-title'>💬 Ask in your own words</div>", unsafe_allow_html=True)
         st.caption("For example: \"Is a dishwasher worth it?\", \"Can I make $650 a night?\", "
                    "\"What if I set a 1-night minimum and register?\"")
