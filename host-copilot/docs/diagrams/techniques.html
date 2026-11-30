@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Host Copilot: AI and ML techniques</title>
+<style>
+:root{--ink:#1d2433;--muted:#5b6577;--line:#d5dbe5;--bg:#f6f8fb;--paper:#fff;
+--live:#1f8a5b;--live-bg:#e7f5ee;--build:#2f6db5;--build-bg:#eaf1fb;--res:#6b7385;--res-bg:#eef0f4;--plan:#b7791f;--plan-bg:#fff8e6;--llm:#c2621b;--llm-bg:#fcefe4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font:15px/1.4 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink)}
+.page{width:1800px;padding:40px 48px 34px}
+h1{margin:0 0 4px;font-size:32px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 22px;font-size:16px}
+.strip{display:grid;grid-template-columns:1fr 34px 1.25fr 34px 1.5fr 34px 1.25fr;align-items:stretch;margin-bottom:20px}
+.s{border-radius:10px;border:1px solid var(--line);background:var(--paper);padding:12px 14px}
+.s b{display:block;font-size:15px}.s span{font-size:12.5px;color:var(--muted)}
+.s.llm{background:var(--llm-bg);border-color:#f1d3bb}.s.ml{background:var(--live-bg);border-color:#c6e6d6}
+.arr{display:flex;align-items:center;justify-content:center}.arr svg{width:30px;height:30px}
+.grid{display:grid;grid-template-columns:1fr 1.15fr 1.1fr 1fr;gap:16px}
+.lane{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:9px}
+.lane h2{margin:0;font-size:13px;text-transform:uppercase;letter-spacing:.08em}
+.lane .why{font-size:12.5px;color:var(--muted);margin-top:-5px}
+.t{border-radius:8px;padding:8px 10px;border:1px solid}
+.t b{display:block;font-size:13.8px}
+.t span:not(.badge){display:block;font-size:12.3px;color:var(--muted)}
+.t em{font-style:normal;font-weight:600;color:var(--ink)}
+code{font:11.8px ui-monospace,Menlo,Consolas,monospace}
+.l-llm h2{color:var(--llm)} .l-llm .t{background:var(--llm-bg);border-color:#f1d3bb}
+.l-live h2{color:var(--live)} .l-live .t{background:var(--live-bg);border-color:#c6e6d6}
+.l-build h2{color:var(--build)} .l-build .t{background:var(--build-bg);border-color:#c8d9f2}
+.l-res h2{color:var(--res)} .l-res .t{background:var(--res-bg);border-color:#dde1e8}
+.badge{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:99px;margin-left:6px;vertical-align:1px}
+.b-live{background:#fff;color:var(--live);border:1px solid #9fd3b9}
+.b-build{background:#fff;color:var(--build);border:1px solid #a9c4ea}
+.b-res{background:#fff;color:var(--res);border:1px solid #c5cad4}
+.b-plan{background:#fff;color:var(--plan);border:1px dashed #e3c46b}
+.rag{display:grid;grid-template-columns:1.05fr 1fr 1fr;gap:16px;margin-top:18px}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+.box h3{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.box p{margin:4px 0;font-size:13.6px}
+.box.plan{background:var(--plan-bg);border:1.5px dashed #e3c46b}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.cmp div{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12.8px;background:#fafbfd}
+.cmp b{display:block;font-size:13px;margin-bottom:2px}
+.legend{margin-top:16px;display:flex;gap:22px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+</style></head>
+<body><div class="page">
+<h1>Host Copilot: AI and ML techniques</h1>
+<p class="sub">Which techniques the project uses, where, and whether they are live in the app, used to build the model, tried in research only, or planned.</p>
+
+<div class="strip">
+  <div class="s"><b>Host question</b><span>typed, or a clicked card / button</span></div>
+  <div class="arr"><svg viewBox="0 0 30 30"><path d="M4 15h20M17 8l7 7-7 7" fill="none" stroke="#8a94a6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="s llm"><b>LLM agent with tool use</b><span>understands the question, picks tools, writes 1–2 sentences</span></div>
+  <div class="arr"><svg viewBox="0 0 30 30"><path d="M4 15h20M17 8l7 7-7 7" fill="none" stroke="#8a94a6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="s ml"><b>ML model + statistics in the tools</b><span>LightGBM price model, prediction intervals, Shapley contributions, search, feasibility</span></div>
+  <div class="arr"><svg viewBox="0 0 30 30"><path d="M4 15h20M17 8l7 7-7 7" fill="none" stroke="#8a94a6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="s"><b>Grounded answer</b><span>interactive card + reply whose numbers are checked against tool outputs</span></div>
+</div>
+
+<div class="grid">
+  <div class="lane l-llm">
+    <h2>LLM layer</h2><div class="why">Language understanding and narration, never the numbers</div>
+    <div class="t"><b>Tool use / function calling <span class="badge b-live">live</span></b><span>Claude (<code>claude-sonnet-5-5</code>) chooses among 5 tools; agent loop with at most 5 tool calls per question</span></div>
+    <div class="t"><b>Strict JSON tool schemas <span class="badge b-live">live</span></b><span>Typed arguments; the listing itself is never taken from the LLM</span></div>
+    <div class="t"><b>System prompt + per-turn context <span class="badge b-live">live</span></b><span>Fixed rules (ranges, no invented numbers, no legal advice); listing profile and goals sent each turn as a system message</span></div>
+    <div class="t"><b>Tool-grounded generation + faithfulness check <span class="badge b-live">live</span></b><span>Every dollar figure in a reply must match a tool output, otherwise it is flagged</span></div>
+    <div class="t"><b>Generative UI <span class="badge b-live">live</span></b><span>Each tool result names a UI component; the app renders cards and Plotly charts</span></div>
+    <div class="t"><b>Rule-based intent classifier <span class="badge b-live">live</span></b><span>Offline fallback: keyword scoring per intent; unclear questions get "did you mean" options</span></div>
+  </div>
+
+  <div class="lane l-live">
+    <h2>ML and statistics in the app</h2><div class="why">Computed by the tools for the host's listing</div>
+    <div class="t"><b>Gradient-boosted trees (LightGBM) <span class="badge b-live">live</span></b><span>Log nightly price from 141 features; 7,039 listings; average error <em>$84.74</em> on unseen hosts, R² 0.80</span></div>
+    <div class="t"><b>Empirical prediction interval <span class="badge b-live">live</span></b><span>90% range from out-of-fold residual quantiles (conformal-style): price ×0.60 to ×1.73</span></div>
+    <div class="t"><b>Counterfactual re-pricing <span class="badge b-live">live</span></b><span>What-if: switch amenities and levers on the listing's features and score again</span></div>
+    <div class="t"><b>Shapley attribution <span class="badge b-live">live</span></b><span>Exact Shapley values over the requested changes (all 2<sup>k</sup> combinations); TreeSHAP available from LightGBM</span></div>
+    <div class="t"><b>Heterogeneous effects with stability checks <span class="badge b-live">live</span></b><span>Effect of each change per area, out-of-fold, same direction in 5/5 models, ≥3% and ≥$8</span></div>
+    <div class="t"><b>Constrained combinatorial search <span class="badge b-live">live</span></b><span>Goal seek: every bundle of up to 10 candidates (≤1,024) scored, filtered by budget</span></div>
+    <div class="t"><b>Exceedance probability + comparable cohort <span class="badge b-live">live</span></b><span>Target verdict: chance from the error distribution and counts of similar real listings</span></div>
+  </div>
+
+  <div class="lane l-build">
+    <h2>Building and validating the model</h2><div class="why">Offline, in the airbnb-pricing notebooks</div>
+    <div class="t"><b>Feature engineering <span class="badge b-build">built</span></b><span>Amenity groups (regex), landmark distances, supply density, <em>k-means</em> location zones (8), time features</span></div>
+    <div class="t"><b>Feature screening <span class="badge b-build">built</span></b><span>Spearman correlation, mutual information, variance inflation (VIF)</span></div>
+    <div class="t"><b>Model comparison <span class="badge b-build">built</span></b><span>Linear, Ridge, Lasso, decision tree, random forest, gradient boosting, CatBoost, LightGBM (chosen)</span></div>
+    <div class="t"><b>Host-grouped cross-validation <span class="badge b-build">built</span></b><span>All of a host's listings in one fold: a random split overstated R² by about 0.07</span></div>
+    <div class="t"><b>Overfitting checks <span class="badge b-build">built</span></b><span>Learning curves, out-of-time test (June → September), pure-noise features, nested selection</span></div>
+    <div class="t"><b>Synthetic data generation <span class="badge b-build">built</span></b><span>5 demo listings in the 90-column Inside Airbnb format, checked for pipeline parity and no overlap with training</span></div>
+  </div>
+
+  <div class="lane l-res">
+    <h2>Tried in research, not deployed</h2><div class="why">Tested honestly; gain no larger than noise</div>
+    <div class="t"><b>Classic NLP: TF-IDF <span class="badge b-res">research</span></b><span>Description and review text: −$1.04 a night, within the noise range</span></div>
+    <div class="t"><b>Text embeddings <span class="badge b-res">research</span></b><span><code>bge-small-en-v1.5</code> sentence embeddings (descriptions, reviews), PCA to 16 → LightGBM: +$0.21, no gain</span></div>
+    <div class="t"><b>Image embeddings <span class="badge b-res">research</span></b><span><code>CLIP ViT-B/32</code> on cover photos, PCA to 16 → LightGBM: +$0.46, no gain</span></div>
+    <div class="t"><b>Neural network (MLP) <span class="badge b-res">research</span></b><span>Tabular MLP: $110 error vs LightGBM $96</span></div>
+    <div class="t"><b>Model ensemble <span class="badge b-res">research</span></b><span>LightGBM + CatBoost + MLP average: within $1 of LightGBM alone</span></div>
+  </div>
+</div>
+
+<div class="rag">
+  <div class="box">
+    <h3>Is Host Copilot RAG?</h3>
+    <p><b>No.</b> It uses <b>tool-augmented generation</b> (agentic tool use), a different way of grounding an LLM.</p>
+    <div class="cmp">
+      <div><b>RAG</b>Retrieves text passages from a document index (embeddings + vector search) and puts them in the prompt; the LLM writes the answer from them.</div>
+      <div><b>Tool use (this app)</b>The LLM calls functions that compute the answer with the ML model; it may only repeat numbers the tools returned.</div>
+    </div>
+  </div>
+  <div class="box">
+    <h3>Why tools instead of RAG here</h3>
+    <p>Prices, ranges, payback and plans are <b>calculations</b> on the host's listing, not facts stored in documents.</p>
+    <p>Tools give exact, reproducible numbers that can be tested (64 tests) and checked in every reply.</p>
+  </div>
+  <div class="box plan">
+    <h3>RAG: planned <span class="badge b-plan">planned</span></h3>
+    <p><b>Review search</b> (step 6, not built yet): guest reviews embedded with <code>bge-small-en-v1.5</code>, stored in a <b>FAISS</b> vector index, top matches retrieved for a host's question and summarised into praises and complaints.</p>
+    <p>This is where retrieval fits: answers come from text, not calculations.</p>
+  </div>
+</div>
+
+<div class="legend">
+  <span><span class="badge b-live">live</span> runs in the app</span>
+  <span><span class="badge b-build">built</span> used to build or validate the model</span>
+  <span><span class="badge b-res">research</span> tried, not deployed</span>
+  <span><span class="badge b-plan">planned</span> not built yet</span>
+</div>
+</div></body></html>
